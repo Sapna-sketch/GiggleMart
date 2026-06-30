@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+
+{% block title %}About Us - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="category-header" style="margin-bottom: 4rem;">
+    <h1>About GiggleMart</h1>
+    <p style="color: var(--text-secondary);">Empowering shoppers with trust, speed, and affordability since 2026.</p>
+</div>
+
+<div class="row" style="margin-bottom: 4rem; align-items: center;">
+    <div class="col-6">
+        <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 1.5rem; color: var(--text-primary);">Our Vision and Mission</h2>
+        <p style="color: var(--text-secondary); line-height: 1.8; margin-bottom: 1.25rem;">
+            At GiggleMart, we believe that shopping should be a joyful and seamless experience. We connect customers with their favorite brands while ensuring top-tier service, verified authenticity, and exceptional affordability.
+        </p>
+        <p style="color: var(--text-secondary); line-height: 1.8;">
+            We continuously innovate our platform, integrating state-of-the-art UI animations, reliable Python Flask servers, and robust SQLite databases to guarantee seamless checkouts, lightning-fast search capabilities, and solid personal security.
+        </p>
+    </div>
+    <div class="col-6">
+        <!-- SVG illustration or placeholder -->
+        <div style="background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%); height: 320px; border-radius: var(--radius-lg); display: flex; align-items: center; justify-content: center; color: #fff; box-shadow: var(--shadow-lg);">
+            <i class="bx bxs-smile" style="font-size: 10rem; opacity: 0.3; position: absolute;"></i>
+            <div style="text-align: center; z-index: 1;">
+                <h3 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">GiggleMart Inc.</h3>
+                <p style="opacity: 0.8; font-weight: 600;">The Smile In Every Shopping Bag</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<h2 class="section-title" style="margin-bottom: 3rem;">Our Core Values</h2>
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 2rem; margin-bottom: 4rem;">
+    <!-- Value 1 -->
+    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; text-align: center; box-shadow: var(--shadow-sm); transition: var(--transition);" class="value-card">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: var(--primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem;">
+            <i class="bx bx-shield-quarter"></i>
+        </div>
+        <h3 style="font-weight: 800; margin-bottom: 1rem;">Trusted Shopping</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Every product is thoroughly inspected to guarantee 100% brand authenticity and verified listings.</p>
+    </div>
+
+    <!-- Value 2 -->
+    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; text-align: center; box-shadow: var(--shadow-sm); transition: var(--transition);" class="value-card">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: #d1fae5; color: var(--success); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem;">
+            <i class="bx bx-rocket"></i>
+        </div>
+        <h3 style="font-weight: 800; margin-bottom: 1rem;">Fast Delivery</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">Our advanced logistical partners ensure order processing is completed within hours for prompt shipping.</p>
+    </div>
+
+    <!-- Value 3 -->
+    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; text-align: center; box-shadow: var(--shadow-sm); transition: var(--transition);" class="value-card">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: #fef3c7; color: var(--warning); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem;">
+            <i class="bx bx-dollar-circle"></i>
+        </div>
+        <h3 style="font-weight: 800; margin-bottom: 1rem;">Affordable Prices</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">We offer competitive pricing, continuous promo discount coupons, and hot deals for massive savings.</p>
+    </div>
+
+    <!-- Value 4 -->
+    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; text-align: center; box-shadow: var(--shadow-sm); transition: var(--transition);" class="value-card">
+        <div style="width: 60px; height: 60px; border-radius: 50%; background: #fee2e2; color: var(--danger); display: flex; align-items: center; justify-content: center; margin: 0 auto 1.5rem; font-size: 1.75rem;">
+            <i class="bx bx-smile"></i>
+        </div>
+        <h3 style="font-weight: 800; margin-bottom: 1rem;">Customer Satisfaction</h3>
+        <p style="color: var(--text-secondary); font-size: 0.95rem;">A responsive support team is on standby 24/7 to resolve any ordering, shipping, or returns issues.</p>
+    </div>
+</div>
+{% endblock %}

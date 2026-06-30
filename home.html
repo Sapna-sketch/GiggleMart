@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+
+{% block title %}GiggleMart - Premium E-Commerce Store{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-slider">
+    <div class="hero-content">
+        <span class="hero-subtitle">⚡ Summer Mega Sale ⚡</span>
+        <h1 class="hero-title">Upgrade Your Lifestyle with GiggleMart</h1>
+        <p class="hero-desc">Discover exclusive tech, modern fashion, and premium home kitchen gadgets with up to 50% discount and free delivery!</p>
+        <div style="display: flex; gap: 1rem;">
+            <a href="{{ url_for('main.shop') }}" class="btn btn-primary">
+                <i class="bx bx-shopping-bag"></i> Shop Now
+            </a>
+            <a href="{{ url_for('main.shop', filter='deal') }}" class="btn btn-outline" style="color: #fff; border-color: #fff;">
+                <i class="bx bx-gift"></i> Hot Deals
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Categories Bar -->
+<section style="margin: 4rem 0;">
+    <h2 class="section-title">Shop by Categories</h2>
+    <div class="categories-grid">
+        {% for cat in categories %}
+        <a href="{{ url_for('main.shop', category=cat.slug) }}" class="category-card">
+            <div class="category-icon">
+                {% if cat.slug == 'electronics' %}<i class="bx bx-laptop"></i>
+                {% elif cat.slug == 'fashion' %}<i class="bx bx-closet"></i>
+                {% elif cat.slug == 'home-kitchen' %}<i class="bx bx-coffee-togo"></i>
+                {% elif cat.slug == 'beauty' %}<i class="bx bx-spa"></i>
+                {% elif cat.slug == 'books' %}<i class="bx bx-book-open"></i>
+                {% elif cat.slug == 'sports' %}<i class="bx bx-football"></i>
+                {% elif cat.slug == 'grocery' %}<i class="bx bx-cookie"></i>
+                {% elif cat.slug == 'toys' %}<i class="bx bx-joystick"></i>
+                {% elif cat.slug == 'furniture' %}<i class="bx bx-chair"></i>
+                {% else %}<i class="bx bx-glasses-alt"></i>
+                {% endif %}
+            </div>
+            <span class="category-name">{{ cat.name }}</span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Flash Sale Section -->
+<section style="margin: 4rem 0; padding: 2rem; background: var(--surface-color); border-radius: var(--radius-lg); border: 1px solid var(--border-color);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+        <div>
+            <h2 style="font-size: 1.8rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem;">
+                <i class="bx bxs-bolt" style="color: var(--warning); font-size: 2.2rem;"></i> Flash Sale
+            </h2>
+            <p style="color: var(--text-secondary);">Act fast! Incredible savings on our hottest products. Offers end soon.</p>
+        </div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; background: var(--primary-light); color: var(--primary-color); padding: 0.5rem 1rem; border-radius: var(--radius-md); font-weight: 700;">
+            <span>ENDS IN:</span>
+            <span id="countdown" style="font-family: monospace; font-size: 1.1rem;">04h 45m 12s</span>
+        </div>
+    </div>
+    
+    <div class="products-grid">
+        {% for prod in deals %}
+        <div class="product-card">
+            <span class="product-badge">DEAL</span>
+            <button class="wishlist-btn" onclick="toggleWishlist({{ prod.id }})" data-id="{{ prod.id }}">
+                <i class="bx bx-heart"></i>
+            </button>
+            <div class="product-img-wrapper">
+                <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                <button class="quick-view-btn" onclick="window.location.href='{{ url_for('main.product_detail', slug=prod.slug) }}'">
+                    <i class="bx bx-show-alt"></i> Quick View
+                </button>
+            </div>
+            <div class="product-info">
+                <span class="product-brand">{{ prod.brand }}</span>
+                <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name">{{ prod.name }}</a>
+                <div class="product-rating">
+                    {% for i in range(1, 6) %}
+                        {% if prod.rating >= i %}
+                            <i class="bx bxs-star"></i>
+                        {% else %}
+                            <i class="bx bx-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span>({{ prod.rating_count }})</span>
+                </div>
+                <div class="product-price-wrapper">
+                    <span class="product-price">${{ prod.final_price }}</span>
+                    {% if prod.discount_percent > 0 %}
+                        <span class="product-old-price">${{ prod.price }}</span>
+                        <span class="product-discount">{{ prod.discount_percent | int }}% OFF</span>
+                    {% endif %}
+                </div>
+                <button class="add-cart-btn" onclick="addToCart({{ prod.id }})">
+                    <i class="bx bx-cart-add"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Promotional Banner Section -->
+<section class="promo-banner">
+    <div class="promo-image"></div>
+    <div class="promo-info">
+        <span class="promo-tag">LIMITED SPECIAL OFFER</span>
+        <h2 class="promo-title">Giggle Sound System Aero</h2>
+        <p style="margin-bottom: 2rem; opacity: 0.9;">Elevate your home cinema setup with pure active noise-canceling smart wireless soundbars and smart bass adjusters. Try Giggle sound today.</p>
+        <a href="{{ url_for('main.shop', category='electronics') }}" class="btn btn-outline" style="color: #fff; border-color: #fff; background: transparent;">
+            Explore Electronics
+        </a>
+    </div>
+</section>
+
+<!-- Featured Products Section -->
+<section style="margin: 4rem 0;">
+    <h2 class="section-title">Featured Products</h2>
+    <div class="products-grid">
+        {% for prod in featured_products %}
+        <div class="product-card">
+            {% if prod.discount_percent > 0 %}
+                <span class="product-badge" style="background: var(--success);">SALE</span>
+            {% endif %}
+            <button class="wishlist-btn" onclick="toggleWishlist({{ prod.id }})" data-id="{{ prod.id }}">
+                <i class="bx bx-heart"></i>
+            </button>
+            <div class="product-img-wrapper">
+                <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                <button class="quick-view-btn" onclick="window.location.href='{{ url_for('main.product_detail', slug=prod.slug) }}'">
+                    <i class="bx bx-show-alt"></i> Quick View
+                </button>
+            </div>
+            <div class="product-info">
+                <span class="product-brand">{{ prod.brand }}</span>
+                <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name">{{ prod.name }}</a>
+                <div class="product-rating">
+                    {% for i in range(1, 6) %}
+                        {% if prod.rating >= i %}
+                            <i class="bx bxs-star"></i>
+                        {% else %}
+                            <i class="bx bx-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span>({{ prod.rating_count }})</span>
+                </div>
+                <div class="product-price-wrapper">
+                    <span class="product-price">${{ prod.final_price }}</span>
+                    {% if prod.discount_percent > 0 %}
+                        <span class="product-old-price">${{ prod.price }}</span>
+                        <span class="product-discount">{{ prod.discount_percent | int }}% OFF</span>
+                    {% endif %}
+                </div>
+                <button class="add-cart-btn" onclick="addToCart({{ prod.id }})">
+                    <i class="bx bx-cart-add"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Best Sellers -->
+<section style="margin: 4rem 0;">
+    <h2 class="section-title">Best Sellers</h2>
+    <div class="products-grid">
+        {% for prod in best_sellers %}
+        <div class="product-card">
+            <button class="wishlist-btn" onclick="toggleWishlist({{ prod.id }})" data-id="{{ prod.id }}">
+                <i class="bx bx-heart"></i>
+            </button>
+            <div class="product-img-wrapper">
+                <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                <button class="quick-view-btn" onclick="window.location.href='{{ url_for('main.product_detail', slug=prod.slug) }}'">
+                    <i class="bx bx-show-alt"></i> Quick View
+                </button>
+            </div>
+            <div class="product-info">
+                <span class="product-brand">{{ prod.brand }}</span>
+                <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name">{{ prod.name }}</a>
+                <div class="product-rating">
+                    {% for i in range(1, 6) %}
+                        {% if prod.rating >= i %}
+                            <i class="bx bxs-star"></i>
+                        {% else %}
+                            <i class="bx bx-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span>({{ prod.rating_count }})</span>
+                </div>
+                <div class="product-price-wrapper">
+                    <span class="product-price">${{ prod.final_price }}</span>
+                    {% if prod.discount_percent > 0 %}
+                        <span class="product-old-price">${{ prod.price }}</span>
+                        <span class="product-discount">{{ prod.discount_percent | int }}% OFF</span>
+                    {% endif %}
+                </div>
+                <button class="add-cart-btn" onclick="addToCart({{ prod.id }})">
+                    <i class="bx bx-cart-add"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Customer Reviews Section -->
+<section style="margin: 4rem 0;">
+    <h2 class="section-title">What Our Customers Say</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem; margin-top: 2rem;">
+        {% for review in reviews %}
+        <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; justify-content: space-between;">
+            <p style="font-style: italic; color: var(--text-secondary); margin-bottom: 1.5rem;">"{{ review.comment }}"</p>
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="width: 45px; height: 45px; border-radius: 50%; background: var(--primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 1.2rem;">
+                    {{ review.user.username[0] | upper }}
+                </div>
+                <div>
+                    <h4 style="font-weight: 700;">{{ review.user.username }}</h4>
+                    <div style="color: var(--warning); font-size: 0.8rem;">
+                        {% for i in range(review.rating) %}<i class="bx bxs-star"></i>{% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% else %}
+        <div style="grid-column: 1 / -1; text-align: center; color: var(--text-secondary);">
+            No reviews yet. Be the first to purchase and review!
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Countdown Timer logic for Flash Sale
+    const countdownElement = document.getElementById('countdown');
+    let timeLeft = 4 * 3600 + 45 * 60 + 12; // 4 hours 45 mins 12 seconds in total seconds
+    
+    const interval = setInterval(() => {
+        if (timeLeft <= 0) {
+            clearInterval(interval);
+            countdownElement.textContent = "Offers Expired!";
+            return;
+        }
+        timeLeft--;
+        const hours = Math.floor(timeLeft / 3600);
+        const minutes = Math.floor((timeLeft % 3600) / 60);
+        const seconds = timeLeft % 60;
+        
+        countdownElement.textContent = 
+            `${hours.toString().padStart(2, '0')}h ${minutes.toString().padStart(2, '0')}m ${seconds.toString().padStart(2, '0')}s`;
+    }, 1000);
+</script>
+{% endblock %}

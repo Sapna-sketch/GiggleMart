@@ -1,0 +1,212 @@
+{% extends "base.html" %}
+
+{% block title %}Shop Products - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="category-header">
+    <div class="container">
+        <h1>
+            {% if selected_category %}
+                {{ selected_category.name }}
+            {% else %}
+                All Products
+            {% endif %}
+        </h1>
+        <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto;">
+            {% if selected_category %}
+                {{ selected_category.description }}
+            {% else %}
+                Browse through our premium collections and discover amazing products.
+            {% endif %}
+        </p>
+    </div>
+</div>
+
+<div class="shop-layout">
+    <!-- Filter Sidebar -->
+    <aside class="filter-sidebar">
+        <form action="{{ url_for('main.shop') }}" method="GET" id="filter-form">
+            <!-- Carry over search query -->
+            {% if request.args.get('q') %}
+                <input type="hidden" name="q" value="{{ request.args.get('q') }}">
+            {% endif %}
+
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem;">
+                <h3 style="font-weight: 800; font-size: 1.1rem;"><i class="bx bx-filter-alt"></i> Filters</h3>
+                <a href="{{ url_for('main.shop') }}" style="font-size: 0.8rem; font-weight: 700; color: var(--danger);"><i class="bx bx-refresh"></i> Reset All</a>
+            </div>
+
+            <!-- Categories -->
+            <div class="filter-section">
+                <h4 class="filter-title">Categories</h4>
+                <ul class="filter-list">
+                    <li class="filter-item">
+                        <label>
+                            <input type="radio" name="category" value="" {% if not selected_category %}checked{% endif %} onchange="this.form.submit()">
+                            <span>All Categories</span>
+                        </label>
+                    </li>
+                    {% for cat in categories %}
+                    <li class="filter-item">
+                        <label>
+                            <input type="radio" name="category" value="{{ cat.slug }}" {% if selected_category and selected_category.slug == cat.slug %}checked{% endif %} onchange="this.form.submit()">
+                            <span>{{ cat.name }}</span>
+                        </label>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Brands -->
+            <div class="filter-section">
+                <h4 class="filter-title">Brands</h4>
+                <select name="brand" class="form-control" onchange="this.form.submit()">
+                    <option value="">All Brands</option>
+                    {% for brand in brands %}
+                    <option value="{{ brand }}" {% if request.args.get('brand') == brand %}selected{% endif %}>{{ brand }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Price Range -->
+            <div class="filter-section">
+                <h4 class="filter-title">Price Range ($)</h4>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="number" name="min_price" placeholder="Min" class="form-control" value="{{ request.args.get('min_price', '') }}" style="padding: 0.5rem;">
+                    <span>to</span>
+                    <input type="number" name="max_price" placeholder="Max" class="form-control" value="{{ request.args.get('max_price', '') }}" style="padding: 0.5rem;">
+                </div>
+                <button type="submit" class="btn btn-outline" style="width: 100%; margin-top: 0.75rem; padding: 0.5rem; font-size: 0.85rem;">
+                    Apply Price
+                </button>
+            </div>
+
+            <!-- Ratings -->
+            <div class="filter-section">
+                <h4 class="filter-title">Minimum Rating</h4>
+                <ul class="filter-list">
+                    {% for r in [4, 3, 2, 1] %}
+                    <li class="filter-item">
+                        <label style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
+                            <input type="radio" name="rating" value="{{ r }}" {% if request.args.get('rating') == r|string %}checked{% endif %} onchange="this.form.submit()">
+                            <span style="color: var(--warning); display: inline-flex; align-items: center;">
+                                {% for i in range(r) %}<i class="bx bxs-star"></i>{% endfor %}
+                                {% for i in range(5 - r) %}<i class="bx bx-star"></i>{% endfor %}
+                                <span style="color: var(--text-secondary); margin-left: 4px; font-size: 0.85rem;">& Up</span>
+                            </span>
+                        </label>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <!-- Stock Availability -->
+            <div class="filter-section">
+                <h4 class="filter-title">Availability</h4>
+                <ul class="filter-list">
+                    <li class="filter-item">
+                        <label>
+                            <input type="checkbox" name="stock" value="in" {% if request.args.get('stock') == 'in' %}checked{% endif %} onchange="this.form.submit()">
+                            <span>In Stock Only</span>
+                        </label>
+                    </li>
+                </ul>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Product Listing Main Grid -->
+    <section>
+        <!-- Sort and Result Summary -->
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 2rem;">
+            <div style="font-weight: 600; color: var(--text-secondary);">
+                Showing {{ products | length }} product(s)
+            </div>
+            
+            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <label for="sort-select" style="font-weight: 600; font-size: 0.9rem; color: var(--text-secondary);">Sort By:</label>
+                <select id="sort-select" class="form-control" style="width: auto; padding: 0.4rem 2rem 0.4rem 1rem;" onchange="window.location.href=updateQueryStringParameter(window.location.href, 'sort', this.value)">
+                    <option value="newest" {% if current_sort == 'newest' %}selected{% endif %}>Newest Arrivals</option>
+                    <option value="price-asc" {% if current_sort == 'price-asc' %}selected{% endif %}>Price: Low to High</option>
+                    <option value="price-desc" {% if current_sort == 'price-desc' %}selected{% endif %}>Price: High to Low</option>
+                    <option value="rating" {% if current_sort == 'rating' %}selected{% endif %}>Customer Rating</option>
+                    <option value="popularity" {% if current_sort == 'popularity' %}selected{% endif %}>Popularity</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Products -->
+        <div class="products-grid">
+            {% for prod in products %}
+            <div class="product-card">
+                {% if prod.discount_percent > 0 %}
+                    <span class="product-badge">{{ prod.discount_percent | int }}% OFF</span>
+                {% endif %}
+                <button class="wishlist-btn {% if prod.id in session.get('wishlist_ids', []) %}active{% endif %}" onclick="toggleWishlist({{ prod.id }})" data-id="{{ prod.id }}">
+                    <i class="bx bx-heart"></i>
+                </button>
+                <div class="product-img-wrapper">
+                    <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                    <button class="quick-view-btn" onclick="window.location.href='{{ url_for('main.product_detail', slug=prod.slug) }}'">
+                        <i class="bx bx-show-alt"></i> Quick View
+                    </button>
+                </div>
+                <div class="product-info">
+                    <span class="product-brand">{{ prod.brand }}</span>
+                    <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name">{{ prod.name }}</a>
+                    
+                    <div class="product-rating">
+                        {% for i in range(1, 6) %}
+                            {% if prod.rating >= i %}
+                                <i class="bx bxs-star"></i>
+                            {% else %}
+                                <i class="bx bx-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                        <span>({{ prod.rating_count }})</span>
+                    </div>
+
+                    <div style="font-size: 0.8rem; font-weight: 600; margin-bottom: 0.5rem; {% if prod.stock > 0 %}color: var(--success);{% else %}color: var(--danger);{% endif %}">
+                        {% if prod.stock > 0 %}✔ In Stock ({{ prod.stock }}){% else %}✕ Out of Stock{% endif %}
+                    </div>
+
+                    <div class="product-price-wrapper">
+                        <span class="product-price">${{ prod.final_price }}</span>
+                        {% if prod.discount_percent > 0 %}
+                            <span class="product-old-price">${{ prod.price }}</span>
+                        {% endif %}
+                    </div>
+                    
+                    <button class="add-cart-btn" onclick="addToCart({{ prod.id }})" {% if prod.stock == 0 %}disabled style="background: var(--text-secondary); cursor: not-allowed;"{% endif %}>
+                        <i class="bx bx-cart-add"></i> {% if prod.stock > 0 %}Add to Cart{% else %}Out of Stock{% endif %}
+                    </button>
+                </div>
+            </div>
+            {% else %}
+            <div style="grid-column: 1 / -1;" class="empty-state">
+                <div class="empty-illustration"><i class="bx bx-search"></i></div>
+                <h3>No Products Found</h3>
+                <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">We couldn't find any products matching your filters. Try resetting them.</p>
+                <a href="{{ url_for('main.shop') }}" class="btn btn-primary">View All Products</a>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    // Utility to modify query parameters dynamically in URL
+    function updateQueryStringParameter(uri, key, value) {
+        var re = new RegExp("([?&])" + key + "=.*?(&|$)", "i");
+        var separator = uri.indexOf('?') !== -1 ? "&" : "?";
+        if (uri.match(re)) {
+            return uri.replace(re, '$1' + key + "=" + value + '$2');
+        }
+        else {
+            return uri + separator + key + "=" + value;
+        }
+    }
+</script>
+{% endblock %}

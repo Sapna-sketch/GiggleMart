@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+
+{% block title %}Contact Us - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="category-header" style="margin-bottom: 4rem;">
+    <h1>Get in Touch</h1>
+    <p style="color: var(--text-secondary);">Have a question? We'd love to hear from you. Send us a message!</p>
+</div>
+
+<div class="row" style="margin-bottom: 4rem;">
+    <!-- Contact Info Panel -->
+    <div class="col-6" style="padding-right: 2rem;">
+        <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem;">Contact Information</h2>
+        <p style="color: var(--text-secondary); margin-bottom: 2.5rem; line-height: 1.7;">
+            Reach out via phone, email, or fill out the form, and a GiggleMart customer support specialist will connect with you within 24 hours.
+        </p>
+        
+        <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 2.5rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="width: 45px; height: 45px; border-radius: var(--radius-sm); background: var(--primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                    <i class="bx bx-phone-call"></i>
+                </div>
+                <div>
+                    <h4 style="font-weight: 700; font-size: 0.95rem;">Call Us</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">+1 (800) GIGGLE (444-4537)</p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="width: 45px; height: 45px; border-radius: var(--radius-sm); background: #d1fae5; color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                    <i class="bx bx-envelope"></i>
+                </div>
+                <div>
+                    <h4 style="font-weight: 700; font-size: 0.95rem;">Email Support</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">support@gigglemart.com</p>
+                </div>
+            </div>
+
+            <div style="display: flex; align-items: center; gap: 1rem;">
+                <div style="width: 45px; height: 45px; border-radius: var(--radius-sm); background: #fef3c7; color: var(--warning); display: flex; align-items: center; justify-content: center; font-size: 1.25rem;">
+                    <i class="bx bx-map"></i>
+                </div>
+                <div>
+                    <h4 style="font-weight: 700; font-size: 0.95rem;">Our Headquarters</h4>
+                    <p style="color: var(--text-secondary); font-size: 0.9rem;">101 Innovation Blvd, Suite 400, Seattle, WA 98101</p>
+                </div>
+            </div>
+        </div>
+
+        <h3 style="font-weight: 800; font-size: 1.1rem; margin-bottom: 1rem;">Connect via Social Media</h3>
+        <div class="social-links">
+            <a href="#" class="social-btn"><i class="bx bxl-facebook"></i></a>
+            <a href="#" class="social-btn"><i class="bx bxl-twitter"></i></a>
+            <a href="#" class="social-btn"><i class="bx bxl-instagram"></i></a>
+            <a href="#" class="social-btn"><i class="bx bxl-linkedin"></i></a>
+        </div>
+    </div>
+
+    <!-- Contact Form Panel -->
+    <div class="col-6">
+        <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-sm);">
+            <h2 style="font-size: 1.75rem; font-weight: 800; margin-bottom: 1.5rem;">Send Message</h2>
+            <form action="{{ url_for('main.contact') }}" method="POST">
+                <div class="form-group">
+                    <label for="name">Your Name</label>
+                    <input type="text" id="name" name="name" required placeholder="John Doe" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" name="email" required placeholder="john@example.com" class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="subject">Subject</label>
+                    <input type="text" id="subject" name="subject" required placeholder="Question about order, listing..." class="form-control">
+                </div>
+
+                <div class="form-group">
+                    <label for="message">Message</label>
+                    <textarea id="message" name="message" rows="5" required placeholder="Enter details..." class="form-control"></textarea>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">
+                    <i class="bx bx-send"></i> Submit Ticket
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Embedded Map Simulation -->
+<section style="margin-top: 4rem;">
+    <h2 class="section-title">Find Our Office</h2>
+    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); height: 350px; overflow: hidden; position: relative; display: flex; align-items: center; justify-content: center; box-shadow: var(--shadow-sm);">
+        <!-- Simulated Map graphics -->
+        <div style="position: absolute; top:0; left:0; width:100%; height:100%; background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%); opacity: 0.4;"></div>
+        <!-- Gridlines -->
+        <div style="position: absolute; width: 100%; height: 100%; background-image: radial-gradient(var(--primary-color) 0.5px, transparent 0.5px), radial-gradient(var(--primary-color) 0.5px, #e2e8f0 0.5px); background-size: 20px 20px; background-position: 0 0, 10px 10px; opacity: 0.15;"></div>
+        
+        <div style="z-index: 10; text-align: center; background: rgba(var(--surface-color), 0.95); backdrop-filter: blur(8px); padding: 2rem; border-radius: var(--radius-md); border: 1px solid var(--border-color); box-shadow: var(--shadow-lg); max-width: 400px;">
+            <i class="bx bxs-map-pin" style="color: var(--danger); font-size: 3rem; animation: bounce 2s infinite;"></i>
+            <h3 style="font-weight: 800; margin: 1rem 0 0.5rem;">GiggleMart HQ Seattle</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.5;">101 Innovation Blvd, Suite 400, Seattle, WA 98101</p>
+            <a href="#" onclick="event.preventDefault(); showToast('Simulating Google Maps Navigation...', 'success');" style="color: var(--primary-color); font-weight: 700; font-size: 0.85rem; display: inline-block; margin-top: 1rem; text-decoration: underline;">
+                Get Directions
+            </a>
+        </div>
+    </div>
+</section>
+
+<style>
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+</style>
+{% endblock %}

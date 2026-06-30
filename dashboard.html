@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block title %}User Dashboard - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="category-header" style="margin-bottom: 3rem;">
+    <h1>Welcome, {{ user.username }}</h1>
+    <p style="color: var(--text-secondary);">Manage your profile, shipping addresses, wishlist, and track your orders.</p>
+</div>
+
+<div class="dashboard-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="dashboard-sidebar">
+        <ul class="dashboard-menu">
+            <li class="dashboard-menu-item">
+                <a href="#profile" class="dashboard-menu-link active" onclick="switchDashboardTab(event, 'profile')">
+                    <i class="bx bx-user"></i> View Profile
+                </a>
+            </li>
+            <li class="dashboard-menu-item">
+                <a href="#orders" class="dashboard-menu-link" onclick="switchDashboardTab(event, 'orders')">
+                    <i class="bx bx-package"></i> My Orders
+                </a>
+            </li>
+            <li class="dashboard-menu-item">
+                <a href="#wishlist" class="dashboard-menu-link" onclick="switchDashboardTab(event, 'wishlist')">
+                    <i class="bx bx-heart"></i> Wishlist
+                </a>
+            </li>
+            <li class="dashboard-menu-item">
+                <a href="#addresses" class="dashboard-menu-link" onclick="switchDashboardTab(event, 'addresses')">
+                    <i class="bx bx-map"></i> Saved Addresses
+                </a>
+            </li>
+            <li class="dashboard-menu-item">
+                <a href="#recent" class="dashboard-menu-link" onclick="switchDashboardTab(event, 'recent')">
+                    <i class="bx bx-history"></i> Recently Viewed
+                </a>
+            </li>
+        </ul>
+    </aside>
+
+    <!-- Content Sections -->
+    <section>
+        <!-- 1. Profile Section -->
+        <div class="dashboard-content-panel active" id="sec-profile">
+            <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-sm);">
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem;">
+                    Edit Profile Details
+                </h2>
+                <form action="{{ url_for('main.dashboard') }}" method="POST">
+                    <input type="hidden" name="update_profile" value="1">
+                    
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="username">Full Name</label>
+                                <input type="text" id="username" name="username" class="form-control" value="{{ user.username }}" required>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" class="form-control" value="{{ user.email }}" required>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" style="margin-top: 1rem;">
+                        <label for="new_password">New Password (Leave blank to keep unchanged)</label>
+                        <input type="password" id="new_password" name="new_password" class="form-control" placeholder="••••••••">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="margin-top: 1.5rem;">
+                        <i class="bx bx-save"></i> Save Changes
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 2. Orders Section -->
+        <div class="dashboard-content-panel" id="sec-orders" style="display: none;">
+            <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-sm);">
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem;">
+                    Order History
+                </h2>
+                {% if orders %}
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Date</th>
+                                <th>Grand Total</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for ord in orders %}
+                            <tr>
+                                <td style="font-weight: 700; color: var(--primary-color);">#GM-{{ ord.id }}</td>
+                                <td>{{ ord.order_date.strftime('%Y-%m-%d %H:%M') }}</td>
+                                <td style="font-weight: 700;">${{ ord.grand_total }}</td>
+                                <td>
+                                    <span class="status-badge {{ ord.status.lower() }}">
+                                        {{ ord.status }}
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-outline" style="padding: 0.25rem 0.75rem; font-size: 0.8rem;" onclick="toggleOrderDetails({{ ord.id }})">
+                                        View Details
+                                    </button>
+                                </td>
+                            </tr>
+                            <!-- Collapsible details row -->
+                            <tr id="order-details-{{ ord.id }}" style="display: none; background: var(--background-color);">
+                                <td colspan="5" style="padding: 1.5rem;">
+                                    <div style="display: grid; grid-template-columns: 1.5fr 1fr; gap: 2rem;">
+                                        <div>
+                                            <h4 style="margin-bottom: 0.75rem; font-weight: 700;">Items Ordered</h4>
+                                            <ul style="list-style: none;">
+                                                {% for item in ord.items %}
+                                                <li style="display: flex; justify-content: space-between; border-bottom: 1px solid var(--border-color); padding: 0.5rem 0;">
+                                                    <span>{{ item.product.name if item.product else 'Deleted Product' }} (x{{ item.quantity }})</span>
+                                                    <span style="font-weight: 700;">${{ item.price * item.quantity }}</span>
+                                                </li>
+                                                {% endfor %}
+                                            </ul>
+                                        </div>
+                                        <div>
+                                            <h4 style="margin-bottom: 0.75rem; font-weight: 700;">Shipping Information</h4>
+                                            <p style="font-size: 0.85rem; line-height: 1.5; color: var(--text-secondary);">
+                                                <strong>Name:</strong> {{ ord.address_name }}<br>
+                                                <strong>Mobile:</strong> {{ ord.address_mobile }}<br>
+                                                <strong>Address:</strong> {{ ord.address_line }}, {{ ord.address_city }}, {{ ord.address_state }} - {{ ord.address_pincode }}<br>
+                                                <strong>Method:</strong> {{ ord.payment_method }}<br>
+                                                <strong>Estimated Delivery:</strong> {{ ord.estimated_delivery.strftime('%Y-%m-%d') if ord.estimated_delivery else 'N/A' }}
+                                            </p>
+                                        </div>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding: 3rem 1.5rem;">
+                    <i class="bx bx-package" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.5; margin-bottom: 1rem;"></i>
+                    <p style="color: var(--text-secondary);">You haven't placed any orders yet.</p>
+                    <a href="{{ url_for('main.shop') }}" class="btn btn-primary" style="margin-top: 1rem;">Start Shopping</a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 3. Wishlist Section -->
+        <div class="dashboard-content-panel" id="sec-wishlist" style="display: none;">
+            <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-sm);">
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem;">
+                    My Wishlist
+                </h2>
+                {% if wishlist_items %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem;">
+                    {% for item in wishlist_items %}
+                    {% set prod = item.product %}
+                    <div class="product-card" style="font-size: 0.9rem;">
+                        <div class="product-img-wrapper" style="height: 180px;">
+                            <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                        </div>
+                        <div class="product-info" style="padding: 1rem;">
+                            <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name" style="font-size: 0.9rem; height: 2.8em;">{{ prod.name }}</a>
+                            <div class="product-price-wrapper" style="margin-bottom: 0.75rem;">
+                                <span class="product-price">${{ prod.final_price }}</span>
+                            </div>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-primary" style="flex: 1; padding: 0.5rem; font-size: 0.8rem;" onclick="addToCart({{ prod.id }})">
+                                    <i class="bx bx-cart"></i> Move To Cart
+                                </button>
+                                <button class="btn btn-outline" style="color: var(--danger); border-color: var(--border-color); padding: 0.5rem;" onclick="toggleWishlist({{ prod.id }}); setTimeout(()=>location.reload(), 300)">
+                                    <i class="bx bx-trash"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding: 3rem 1.5rem;">
+                    <i class="bx bx-heart" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.5; margin-bottom: 1rem;"></i>
+                    <p style="color: var(--text-secondary);">Your wishlist is currently empty.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- 4. Addresses Section -->
+        <div class="dashboard-content-panel" id="sec-addresses" style="display: none;">
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                <!-- Existing Addresses -->
+                <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; margin-bottom: 1.5rem;">Saved Address Book</h3>
+                    <div style="display: flex; flex-direction: column; gap: 1rem;">
+                        {% for addr in addresses %}
+                        <div style="border: 1.5px solid {% if addr.is_default %}var(--primary-color){% else %}var(--border-color){% endif %}; padding: 1.25rem; border-radius: var(--radius-sm); position: relative; background: var(--background-color);">
+                            {% if addr.is_default %}
+                            <span style="background: var(--primary-color); color: #fff; font-size: 0.7rem; font-weight: 700; padding: 0.15rem 0.5rem; border-radius: 10px; position: absolute; top: 12px; right: 12px;">DEFAULT</span>
+                            {% endif %}
+                            <h4 style="font-weight: 700; margin-bottom: 0.5rem;">{{ addr.name }}</h4>
+                            <p style="font-size: 0.85rem; color: var(--text-secondary); line-height: 1.5; margin-bottom: 1rem;">
+                                <strong>Mobile:</strong> {{ addr.mobile }}<br>
+                                {{ addr.address_line }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}
+                            </p>
+                            <a href="{{ url_for('main.delete_address', address_id=addr.id) }}" style="color: var(--danger); font-size: 0.85rem; font-weight: 700; display: inline-flex; align-items: center; gap: 0.25rem;">
+                                <i class="bx bx-trash"></i> Delete Address
+                            </a>
+                        </div>
+                        {% else %}
+                        <p style="color: var(--text-secondary); text-align: center; padding: 2rem 0;">No addresses saved yet. Add one on the right!</p>
+                        {% endfor %}
+                    </div>
+                </div>
+
+                <!-- Add New Address -->
+                <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2rem; box-shadow: var(--shadow-sm);">
+                    <h3 style="font-weight: 800; margin-bottom: 1.5rem;">Add New Address</h3>
+                    <form action="{{ url_for('main.dashboard') }}" method="POST">
+                        <input type="hidden" name="add_address" value="1">
+                        
+                        <div class="form-group">
+                            <label for="name">Contact Name</label>
+                            <input type="text" name="name" required class="form-control" placeholder="John Doe">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="mobile">Mobile Number</label>
+                            <input type="text" name="mobile" required class="form-control" placeholder="9876543210">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="address_line">Address Details</label>
+                            <input type="text" name="address_line" required class="form-control" placeholder="Flat No, Street details...">
+                        </div>
+
+                        <div class="row">
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label for="city">City</label>
+                                    <input type="text" name="city" required class="form-control" placeholder="Seattle">
+                                </div>
+                            </div>
+                            <div class="col-6">
+                                <div class="form-group">
+                                    <label for="state">State</label>
+                                    <input type="text" name="state" required class="form-control" placeholder="WA">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="pincode">Pincode</label>
+                            <input type="text" name="pincode" required class="form-control" placeholder="98101">
+                        </div>
+
+                        <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                            <input type="checkbox" name="is_default" id="is_default" style="width: 18px; height: 18px; accent-color: var(--primary-color);">
+                            <label for="is_default" style="margin-bottom: 0; cursor: pointer;">Set as default address</label>
+                        </div>
+
+                        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">
+                            <i class="bx bx-plus-circle"></i> Save Address
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- 5. Recently Viewed Section -->
+        <div class="dashboard-content-panel" id="sec-recent" style="display: none;">
+            <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2.5rem; box-shadow: var(--shadow-sm);">
+                <h2 style="font-size: 1.5rem; font-weight: 800; margin-bottom: 1.5rem; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem;">
+                    Recently Viewed Products
+                </h2>
+                {% if recently_viewed_products %}
+                <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 1.5rem;">
+                    {% for prod in recently_viewed_products %}
+                    <div class="product-card" style="font-size: 0.9rem;">
+                        <div class="product-img-wrapper" style="height: 180px;">
+                            <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                        </div>
+                        <div class="product-info" style="padding: 1rem;">
+                            <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name" style="font-size: 0.9rem; height: 2.8em;">{{ prod.name }}</a>
+                            <div class="product-price-wrapper" style="margin-bottom: 0.75rem;">
+                                <span class="product-price">${{ prod.final_price }}</span>
+                            </div>
+                            <button class="add-cart-btn" style="padding: 0.5rem; font-size: 0.8rem;" onclick="addToCart({{ prod.id }})">
+                                <i class="bx bx-cart"></i> Add to Cart
+                            </button>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="empty-state" style="padding: 3rem 1.5rem;">
+                    <i class="bx bx-history" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.5; margin-bottom: 1rem;"></i>
+                    <p style="color: var(--text-secondary);">You haven't viewed any products recently.</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </section>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function switchDashboardTab(event, tabId) {
+        event.preventDefault();
+        
+        // Update menu active link
+        const links = document.querySelectorAll('.dashboard-menu-link');
+        links.forEach(l => l.classList.remove('active'));
+        event.currentTarget.classList.add('active');
+        
+        // Hide all content panels
+        const panels = document.querySelectorAll('.dashboard-content-panel');
+        panels.forEach(p => p.style.display = 'none');
+        
+        // Show target panel
+        const targetPanel = document.getElementById(`sec-${tabId}`);
+        if (targetPanel) targetPanel.style.display = 'block';
+    }
+
+    function toggleOrderDetails(orderId) {
+        const detailsRow = document.getElementById(`order-details-${orderId}`);
+        if (detailsRow) {
+            if (detailsRow.style.display === 'none') {
+                detailsRow.style.display = 'table-row';
+            } else {
+                detailsRow.style.display = 'none';
+            }
+        }
+    }
+</script>
+{% endblock %}

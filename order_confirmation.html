@@ -1,0 +1,116 @@
+{% extends "base.html" %}
+
+{% block title %}Order Confirmed - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="margin: 3rem 0; padding: 4rem 2rem;">
+    <div style="font-size: 6rem; color: var(--success); margin-bottom: 1.5rem; animation: success-pulse 1.5s infinite alternate;">
+        <i class="bx bx-check-circle"></i>
+    </div>
+    <h1 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 0.5rem; color: var(--text-primary);">Order Placed Successfully!</h1>
+    <p style="color: var(--text-secondary); max-width: 600px; margin: 0 auto 2.5rem;">
+        Thank you for shopping at GiggleMart. Your order has been placed successfully. A receipt and order details have been simulated and saved to your account.
+    </p>
+
+    <!-- Confirmation Panel Details -->
+    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-lg); text-align: left; padding: 2.5rem; max-width: 800px; margin: 0 auto; box-shadow: var(--shadow-sm);">
+        <div style="display: flex; justify-content: space-between; border-bottom: 1.5px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; gap: 1rem;">
+            <div>
+                <span style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Order Reference</span>
+                <h3 style="font-weight: 800; font-size: 1.25rem; color: var(--primary-color);">#GM-{{ order.id }}</h3>
+            </div>
+            <div>
+                <span style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Estimated Delivery</span>
+                <h3 style="font-weight: 800; font-size: 1.25rem;">{{ order.estimated_delivery.strftime('%A, %d %B %Y') if order.estimated_delivery else 'Within 3 business days' }}</h3>
+            </div>
+            <div>
+                <span style="color: var(--text-secondary); font-size: 0.85rem; font-weight: 700; text-transform: uppercase;">Payment Status</span>
+                <h3 style="font-weight: 800; font-size: 1.25rem; color: var(--success);">{{ order.payment_status }} ({{ order.payment_method }})</h3>
+            </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 3rem;">
+            <!-- Shipping Details -->
+            <div>
+                <h4 style="font-weight: 800; margin-bottom: 0.75rem; font-size: 1rem;"><i class="bx bx-map-pin"></i> Shipping Address</h4>
+                <p style="font-size: 0.9rem; line-height: 1.6; color: var(--text-secondary);">
+                    <strong>{{ order.address_name }}</strong><br>
+                    Mobile: +91 {{ order.address_mobile }}<br>
+                    {{ order.address_line }}, {{ order.address_city }},<br>
+                    {{ order.address_state }} - {{ order.address_pincode }}
+                </p>
+            </div>
+            
+            <!-- Summary breakdown -->
+            <div>
+                <h4 style="font-weight: 800; margin-bottom: 0.75rem; font-size: 1rem;"><i class="bx bx-list-check"></i> Pricing Summary</h4>
+                <div style="font-size: 0.9rem; display: flex; flex-direction: column; gap: 0.5rem;">
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Subtotal:</span>
+                        <span>${{ order.total_amount }}</span>
+                    </div>
+                    {% if order.discount_amount > 0 %}
+                    <div style="display: flex; justify-content: space-between; color: var(--success); font-weight: 600;">
+                        <span>Coupon Discount:</span>
+                        <span>-${{ order.discount_amount }}</span>
+                    </div>
+                    {% endif %}
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Estimated Tax (8%):</span>
+                        <span>${{ order.tax_amount }}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between;">
+                        <span style="color: var(--text-secondary);">Delivery Charge:</span>
+                        <span>{% if order.delivery_charge > 0 %}${{ order.delivery_charge }}{% else %}FREE{% endif %}</span>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; font-weight: 800; border-top: 1px solid var(--border-color); padding-top: 0.5rem; font-size: 1.1rem; color: var(--text-primary); margin-top: 0.25rem;">
+                        <span>Grand Total:</span>
+                        <span>${{ order.grand_total }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ordered Items list -->
+        <h4 style="font-weight: 800; margin-top: 2rem; margin-bottom: 1rem; font-size: 1rem;"><i class="bx bx-box"></i> Items In This Order</h4>
+        <div class="table-responsive">
+            <table class="table" style="margin: 0; font-size: 0.9rem;">
+                <thead>
+                    <tr>
+                        <th>Product Details</th>
+                        <th style="text-align: center;">Qty</th>
+                        <th style="text-align: right;">Unit Price</th>
+                        <th style="text-align: right;">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in order.items %}
+                    <tr>
+                        <td style="font-weight: 600;">{{ item.product.name if item.product else 'Deleted Product' }}</td>
+                        <td style="text-align: center;">{{ item.quantity }}</td>
+                        <td style="text-align: right;">${{ item.price }}</td>
+                        <td style="text-align: right; font-weight: 700;">${{ (item.price * item.quantity) | round(2) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div style="margin-top: 3rem; display: flex; gap: 1rem; justify-content: center;">
+        <a href="{{ url_for('main.shop') }}" class="btn btn-primary">
+            <i class="bx bx-shopping-bag"></i> Continue Shopping
+        </a>
+        <a href="{{ url_for('main.dashboard') }}" class="btn btn-outline">
+            <i class="bx bx-user"></i> My Orders Dashboard
+        </a>
+    </div>
+</div>
+
+<style>
+@keyframes success-pulse {
+    0% { transform: scale(0.95); opacity: 0.9; }
+    100% { transform: scale(1.05); opacity: 1; }
+}
+</style>
+{% endblock %}

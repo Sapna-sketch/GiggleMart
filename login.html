@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+
+{% block title %}Login - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <h2 class="auth-title">Welcome Back</h2>
+        <p style="color: var(--text-secondary);">Log in to manage your orders, wishlist, and profile.</p>
+    </div>
+
+    <form action="{{ url_for('auth.login') }}" method="POST">
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="name@example.com" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <label for="password">Password</label>
+                <a href="{{ url_for('auth.forgot_password') }}" style="font-size: 0.85rem; color: var(--primary-color); font-weight: 600;">Forgot Password?</a>
+            </div>
+            <input type="password" id="password" name="password" required placeholder="••••••••" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">
+            <i class="bx bx-log-in"></i> Sign In
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 2rem; font-size: 0.95rem; color: var(--text-secondary);">
+        Don't have an account? 
+        <a href="{{ url_for('auth.register') }}" style="color: var(--primary-color); font-weight: 700; text-decoration: underline;">Create account</a>
+    </div>
+    
+    <div style="margin-top: 2rem; padding: 1rem; background: var(--primary-light); border-radius: var(--radius-sm); font-size: 0.8rem;">
+        <strong>💡 Seed User Credentials:</strong><br>
+        • Customer: <code>customer@gigglemart.com</code> / <code>customer123</code><br>
+        • Admin: <code>admin@gigglemart.com</code> / <code>admin123</code>
+    </div>
+</div>
+{% endblock %}

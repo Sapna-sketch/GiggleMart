@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="GiggleMart - Premium & Responsive E-Commerce Shop. Explore high-quality Electronics, Fashion, Home Decor, Books, Toys & Sports.">
+    <title>{% block title %}GiggleMart - Your Premium Shopping Destination{% endblock %}</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Boxicons (Premium Modern Icons) -->
+    <link href="https://unpkg.com/boxicons@2.1.4/css/boxicons.min.css" rel="stylesheet">
+    <!-- Main Stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <!-- Sticky Navbar -->
+    <header class="header">
+        <div class="container">
+            <div class="nav-top">
+                <!-- Logo -->
+                <a href="{{ url_for('main.home') }}" class="logo">
+                    <i class="bx bxs-smile bx-tada"></i> Giggle<span>Mart</span>
+                </a>
+                
+                <!-- Search Bar -->
+                <form action="{{ url_for('main.shop') }}" method="GET" class="search-form">
+                    <i class="bx bx-search search-icon"></i>
+                    <input type="text" name="q" class="search-input" placeholder="Search for products, brands, or categories..." value="{{ request.args.get('q', '') }}">
+                    <button type="submit" class="search-btn">Search</button>
+                </form>
+
+                <!-- Navigation Controls (Wishlist, Cart, Login / Dashboard, Dark Mode) -->
+                <div class="nav-controls">
+                    <button class="nav-icon-btn" id="dark-mode-toggle" title="Toggle Dark/Light Mode">
+                        <i class="bx bx-moon"></i>
+                    </button>
+                    
+                    <a href="{{ url_for('cart_wishlist.wishlist_page') }}" class="nav-icon-btn" title="Wishlist">
+                        <i class="bx bx-heart"></i>
+                        <span class="badge" id="wishlist-badge" {% if not session.get('wishlist_count', 0) %}style="display:none;"{% endif %}>
+                            {{ session.get('wishlist_count', 0) }}
+                        </span>
+                    </a>
+                    
+                    <a href="{{ url_for('cart_wishlist.cart_page') }}" class="nav-icon-btn" title="Shopping Cart">
+                        <i class="bx bx-shopping-bag"></i>
+                        <span class="badge" id="cart-badge" {% if not session.get('cart_count', 0) %}style="display:none;"{% endif %}>
+                            {{ session.get('cart_count', 0) }}
+                        </span>
+                    </a>
+
+                    <!-- User Account / Admin Action -->
+                    {% if session.get('user_id') %}
+                        {% if session.get('role') == 'admin' %}
+                            <a href="{{ url_for('admin.dashboard') }}" class="btn btn-primary" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                                <i class="bx bx-grid-alt"></i> Admin Panel
+                            </a>
+                        {% else %}
+                            <a href="{{ url_for('main.dashboard') }}" class="nav-icon-btn" title="Dashboard">
+                                <i class="bx bx-user-circle"></i>
+                            </a>
+                        {% endif %}
+                        <a href="{{ url_for('auth.logout') }}" class="nav-icon-btn" title="Logout" style="color: var(--danger);">
+                            <i class="bx bx-log-out"></i>
+                        </a>
+                    {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline" style="padding: 0.5rem 1rem; font-size: 0.85rem;">
+                            <i class="bx bx-log-in"></i> Login
+                        </a>
+                    {% endif %}
+                    
+                    <!-- Mobile Hamburger -->
+                    <button class="menu-toggle" id="menu-toggle">☰</button>
+                </div>
+            </div>
+            
+            <!-- Navbar Menu Links -->
+            <nav class="nav-menu" id="nav-menu">
+                <ul class="nav-links">
+                    <li><a href="{{ url_for('main.home') }}" class="nav-link {% if request.endpoint == 'main.home' %}active{% endif %}">Home</a></li>
+                    <li><a href="{{ url_for('main.shop') }}" class="nav-link {% if request.endpoint == 'main.shop' %}active{% endif %}">Shop</a></li>
+                    <li><a href="{{ url_for('main.shop', filter='deal') }}" class="nav-link">Deals</a></li>
+                    <li><a href="{{ url_for('main.about') }}" class="nav-link {% if request.endpoint == 'main.about' %}active{% endif %}">About Us</a></li>
+                    <li><a href="{{ url_for('main.contact') }}" class="nav-link {% if request.endpoint == 'main.contact' %}active{% endif %}">Contact</a></li>
+                </ul>
+                <div style="font-size: 0.85rem; font-weight: 600; color: var(--text-secondary);">
+                    <i class="bx bx-support"></i> 24/7 Helpline: +1 (800) GIGGLE
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main>
+        <div class="container" style="margin-top: 1.5rem;">
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <!-- Footer Section -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <a href="{{ url_for('main.home') }}" class="logo" style="color: #fff; margin-bottom: 1rem;">
+                        <i class="bx bxs-smile"></i> Giggle<span>Mart</span>
+                    </a>
+                    <p style="font-size: 0.9rem; margin-top: 1rem; line-height: 1.6;">
+                        GiggleMart is your premium, state-of-the-art e-commerce destination. We provide high-quality items, quick worldwide shipping, and premium customer satisfaction.
+                    </p>
+                    <div class="social-links">
+                        <a href="#" class="social-btn"><i class="bx bxl-facebook"></i></a>
+                        <a href="#" class="social-btn"><i class="bx bxl-twitter"></i></a>
+                        <a href="#" class="social-btn"><i class="bx bxl-instagram"></i></a>
+                        <a href="#" class="social-btn"><i class="bx bxl-linkedin"></i></a>
+                    </div>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Quick Links</h3>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('main.home') }}">Home</a></li>
+                        <li><a href="{{ url_for('main.shop') }}">Shop Products</a></li>
+                        <li><a href="{{ url_for('main.about') }}">About GiggleMart</a></li>
+                        <li><a href="{{ url_for('main.contact') }}">Contact Support</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Help & Support</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">FAQ & Help Center</a></li>
+                        <li><a href="#">Shipping & Returns</a></li>
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms & Conditions</a></li>
+                    </ul>
+                </div>
+                
+                <div class="footer-col">
+                    <h3>Subscribe Newsletter</h3>
+                    <p style="font-size: 0.85rem; line-height: 1.5;">Get updates on new products, flash sales, and special promotional offers directly in your inbox.</p>
+                    <form action="#" class="newsletter-form" onsubmit="event.preventDefault(); showToast('Subscribed to Newsletter!', 'success');">
+                        <input type="email" required placeholder="Enter your email" class="newsletter-input">
+                        <button type="submit" class="btn btn-primary" style="padding: 0 1rem;"><i class="bx bx-paper-plane"></i></button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <div>&copy; 2026 GiggleMart Inc. All rights reserved. Made with ❤️ by Antigravity AI.</div>
+                <div style="display: flex; gap: 1rem;">
+                    <i class="bx bxl-visa" style="font-size: 2rem;"></i>
+                    <i class="bx bxl-mastercard" style="font-size: 2rem;"></i>
+                    <i class="bx bxs-credit-card" style="font-size: 2.1rem; vertical-align: middle;"></i>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Back to Top Button -->
+    <button class="back-to-top" id="back-to-top" title="Back to Top">
+        <i class="bx bx-up-arrow-alt"></i>
+    </button>
+
+    <!-- Toast Notifications Container -->
+    <div class="toast-container" id="toast-container">
+        <!-- Render Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="toast {{ category }}">
+                        <span>
+                            {% if category == 'success' %}✅
+                            {% elif category == 'error' %}❌
+                            {% elif category == 'warning' %}⚠️
+                            {% else %}🔔{% endif %}
+                        </span>
+                        <div>{{ message }}</div>
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+    </div>
+
+    <!-- Main JavaScript -->
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

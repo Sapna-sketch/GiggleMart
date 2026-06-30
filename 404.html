@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+{% block title %}404 Page Not Found - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="empty-state" style="margin: 4rem 0;">
+    <div class="empty-illustration">
+        <i class="bx bx-confused" style="font-size: 8rem; color: var(--primary-color);"></i>
+    </div>
+    <h1 style="font-size: 3rem; font-weight: 800; margin-bottom: 1rem;">404 - Lost in Space</h1>
+    <p style="font-size: 1.25rem; color: var(--text-secondary); max-width: 600px; margin: 0 auto 2.5rem;">
+        Ouch! The page you are looking for does not exist or has been moved. Don't worry, even the best shoppers get lost sometimes. Let's get you back on track!
+    </p>
+    <a href="{{ url_for('main.home') }}" class="btn btn-primary btn-lg">
+        <i class="bx bx-home-alt"></i> Back to Home
+    </a>
+</div>
+{% endblock %}

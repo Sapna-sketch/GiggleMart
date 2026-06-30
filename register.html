@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Register Account - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="auth-container">
+    <div class="auth-header">
+        <h2 class="auth-title">Create Account</h2>
+        <p style="color: var(--text-secondary);">Join GiggleMart today for a premium shopping experience.</p>
+    </div>
+
+    <form action="{{ url_for('auth.register') }}" method="POST" onsubmit="return validateForm()">
+        <div class="form-group">
+            <label for="username">Full Name</label>
+            <input type="text" id="username" name="username" required placeholder="John Doe" class="form-control">
+        </div>
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email" id="email" name="email" required placeholder="john@example.com" class="form-control">
+        </div>
+        
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password" id="password" name="password" required placeholder="Min 6 characters, must include letters & numbers" class="form-control">
+            <small style="color: var(--text-secondary); font-size: 0.75rem; display: block; margin-top: 0.25rem;">
+                Password must be at least 6 characters long and contain both letters and digits.
+            </small>
+        </div>
+
+        <div class="form-group">
+            <label for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" required placeholder="Confirm your password" class="form-control">
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem; padding: 0.8rem;">
+            <i class="bx bx-user-plus"></i> Sign Up
+        </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 2rem; font-size: 0.95rem; color: var(--text-secondary);">
+        Already have an account? 
+        <a href="{{ url_for('auth.login') }}" style="color: var(--primary-color); font-weight: 700; text-decoration: underline;">Sign In</a>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function validateForm() {
+    const password = document.getElementById('password').value;
+    const confirm = document.getElementById('confirm_password').value;
+    
+    if (password !== confirm) {
+        showToast('Passwords do not match.', 'error');
+        return false;
+    }
+    
+    if (password.length < 6) {
+        showToast('Password must be at least 6 characters long.', 'warning');
+        return false;
+    }
+    
+    const hasLetter = /[a-zA-Z]/.test(password);
+    const hasDigit = /\d/.test(password);
+    if (!hasLetter || !hasDigit) {
+        showToast('Password must contain both letters and digits.', 'warning');
+        return false;
+    }
+    
+    return true;
+}
+</script>
+{% endblock %}

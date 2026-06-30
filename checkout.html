@@ -1,0 +1,221 @@
+{% extends "base.html" %}
+
+{% block title %}Checkout - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="category-header" style="margin-bottom: 2rem;">
+    <h1>Secure Checkout</h1>
+    <p style="color: var(--text-secondary);">Select shipping address and select payment options to finalize your order.</p>
+</div>
+
+<form action="{{ url_for('checkout.checkout_page') }}" method="POST" id="checkout-form">
+    <div class="checkout-layout">
+        <!-- Left Section: Details & Payment -->
+        <div>
+            <!-- Address selection -->
+            <div class="checkout-section">
+                <h3 style="font-weight: 800; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">
+                    1. Shipping Information
+                </h3>
+                
+                {% if addresses %}
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="font-weight: 700; display: block; margin-bottom: 0.75rem;">Select from Saved Addresses</label>
+                    <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                        {% for addr in addresses %}
+                        <label class="radio-label {% if addr.is_default %}checked{% endif %}" id="addr-label-{{ addr.id }}">
+                            <input type="radio" name="selected_address_id" value="{{ addr.id }}" {% if addr.is_default %}checked{% endif %} onchange="toggleNewAddressForm(false)">
+                            <div>
+                                <span style="font-weight: 700;">{{ addr.name }}</span> ({{ addr.mobile }})<br>
+                                <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: normal;">
+                                    {{ addr.address_line }}, {{ addr.city }}, {{ addr.state }} - {{ addr.pincode }}
+                                </span>
+                            </div>
+                        </label>
+                        {% endfor %}
+                        
+                        <label class="radio-label" id="addr-label-new">
+                            <input type="radio" name="selected_address_id" value="" onchange="toggleNewAddressForm(true)">
+                            <div>
+                                <span style="font-weight: 700;">Enter a New Shipping Address</span>
+                            </div>
+                        </label>
+                    </div>
+                </div>
+                {% endif %}
+
+                <!-- New Address Fields -->
+                <div id="new-address-fields" {% if addresses %}style="display: none;"{% endif %}>
+                    <h4 style="font-weight: 700; margin-bottom: 1rem; color: var(--primary-color);">New Delivery Location</h4>
+                    
+                    <div class="form-group">
+                        <label for="name">Recipient Full Name</label>
+                        <input type="text" name="name" id="name" class="form-control" placeholder="John Doe" {% if not addresses %}required{% endif %}>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="mobile">Mobile Number</label>
+                        <input type="text" name="mobile" id="mobile" class="form-control" placeholder="9876543210" {% if not addresses %}required{% endif %}>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address_line">Address Details (Flat/House/Street)</label>
+                        <input type="text" name="address_line" id="address_line" class="form-control" placeholder="Flat No. 401, Sector 15" {% if not addresses %}required{% endif %}>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="city">City</label>
+                                <input type="text" name="city" id="city" class="form-control" placeholder="Seattle" {% if not addresses %}required{% endif %}>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="form-group">
+                                <label for="state">State</label>
+                                <input type="text" name="state" id="state" class="form-control" placeholder="WA" {% if not addresses %}required{% endif %}>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="pincode">Pincode</label>
+                        <input type="text" name="pincode" id="pincode" class="form-control" placeholder="98101" {% if not addresses %}required{% endif %}>
+                    </div>
+
+                    <div class="form-group" style="display: flex; align-items: center; gap: 0.5rem;">
+                        <input type="checkbox" name="save_address" id="save_address" style="width:18px; height:18px; accent-color: var(--primary-color);">
+                        <label for="save_address" style="margin-bottom:0; cursor: pointer;">Save this address to my profile book</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Payment Method section -->
+            <div class="checkout-section">
+                <h3 style="font-weight: 800; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">
+                    2. Select Payment Method
+                </h3>
+                
+                <div class="radio-group">
+                    <label class="radio-label checked" id="pay-label-cod">
+                        <input type="radio" name="payment_method" value="COD" checked onchange="updatePaymentVisuals(this)">
+                        <div>
+                            <span style="font-weight: 700;"><i class="bx bx-money"></i> Cash On Delivery (COD)</span><br>
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: normal;">Pay at your doorstep using cash or card upon delivery.</span>
+                        </div>
+                    </label>
+
+                    <label class="radio-label" id="pay-label-cc">
+                        <input type="radio" name="payment_method" value="Credit Card" onchange="updatePaymentVisuals(this)">
+                        <div>
+                            <span style="font-weight: 700;"><i class="bx bx-credit-card"></i> Credit Card / Debit Card</span><br>
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: normal;">Pay securely using Mastercard, Visa, or American Express.</span>
+                        </div>
+                    </label>
+
+                    <label class="radio-label" id="pay-label-upi">
+                        <input type="radio" name="payment_method" value="UPI" onchange="updatePaymentVisuals(this)">
+                        <div>
+                            <span style="font-weight: 700;"><i class="bx bx-mobile-alt"></i> UPI Pay (Instant)</span><br>
+                            <span style="font-size: 0.85rem; color: var(--text-secondary); font-weight: normal;">Pay instantly using custom PhonePe, Google Pay, or Paytm QR.</span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Section: Order Items Summary & Totals -->
+        <aside>
+            <div class="cart-summary-panel">
+                <h3 style="font-weight: 800; border-bottom: 1.5px solid var(--border-color); padding-bottom: 0.75rem; margin-bottom: 1.5rem;">Order Details</h3>
+                
+                <!-- Items list -->
+                <div style="max-height: 250px; overflow-y: auto; margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.75rem; padding-right: 0.5rem;">
+                    {% for item in cart_items %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 0.5rem;">
+                        <div style="max-width: 70%;">
+                            <h4 style="font-size: 0.9rem; font-weight: 600; text-overflow: ellipsis; overflow: hidden; white-space: nowrap;">{{ item.product.name }}</h4>
+                            <span style="font-size: 0.8rem; color: var(--text-secondary);">Qty: {{ item.quantity }} x ${{ item.product.final_price }}</span>
+                        </div>
+                        <span style="font-weight: 700; font-size: 0.95rem;">${{ (item.product.final_price * item.quantity) | round(2) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+
+                <!-- Totals breakdown -->
+                <div class="summary-row">
+                    <span style="color: var(--text-secondary);">Subtotal</span>
+                    <span style="font-weight: 700;">${{ subtotal }}</span>
+                </div>
+
+                {% if discount > 0 %}
+                <div class="summary-row">
+                    <span style="color: var(--text-secondary);">Coupon Discount ({{ coupon.code }})</span>
+                    <span style="font-weight: 700; color: var(--success);">-${{ discount }}</span>
+                </div>
+                {% endif %}
+
+                <div class="summary-row">
+                    <span style="color: var(--text-secondary);">Estimated Tax (8%)</span>
+                    <span style="font-weight: 700;">${{ tax }}</span>
+                </div>
+
+                <div class="summary-row">
+                    <span style="color: var(--text-secondary);">Delivery Charge</span>
+                    <span style="font-weight: 700;">{% if delivery > 0 %}${{ delivery }}{% else %}FREE{% endif %}</span>
+                </div>
+
+                <div class="summary-row total" style="margin-top: 1rem; border-top: 1.5px solid var(--border-color); padding-top: 1rem;">
+                    <span>Grand Total</span>
+                    <span>${{ grand_total }}</span>
+                </div>
+
+                <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.9rem; margin-top: 1.5rem; font-size: 1.05rem;">
+                    <i class="bx bx-check-shield"></i> Place Secure Order
+                </button>
+            </div>
+        </aside>
+    </div>
+</form>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    function toggleNewAddressForm(show) {
+        const fields = document.getElementById('new-address-fields');
+        const inputs = fields.querySelectorAll('.form-control');
+        
+        // Remove or add checked visual highlighting
+        const selectedRadio = document.querySelector('input[name="selected_address_id"]:checked');
+        const labels = document.querySelectorAll('input[name="selected_address_id"]');
+        labels.forEach(l => {
+            const parentLabel = document.getElementById(`addr-label-${l.value || 'new'}`);
+            if (parentLabel) parentLabel.classList.remove('checked');
+        });
+        
+        if (selectedRadio) {
+            const currentLabel = document.getElementById(`addr-label-${selectedRadio.value || 'new'}`);
+            if (currentLabel) currentLabel.classList.add('checked');
+        }
+
+        if (show) {
+            fields.style.display = 'block';
+            inputs.forEach(inp => inp.setAttribute('required', 'true'));
+        } else {
+            fields.style.display = 'none';
+            inputs.forEach(inp => inp.removeAttribute('required'));
+        }
+    }
+
+    function updatePaymentVisuals(radio) {
+        const labels = document.querySelectorAll('input[name="payment_method"]');
+        labels.forEach(l => {
+            const labelEl = document.getElementById(`pay-label-${l.value.toLowerCase().replace(' ', '')}`);
+            if (labelEl) labelEl.classList.remove('checked');
+        });
+        
+        const currentLabel = document.getElementById(`pay-label-${radio.value.toLowerCase().replace(' ', '')}`);
+        if (currentLabel) currentLabel.classList.add('checked');
+    }
+</script>
+{% endblock %}

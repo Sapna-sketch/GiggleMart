@@ -1,0 +1,301 @@
+{% extends "base.html" %}
+
+{% block title %}{{ product.name }} - GiggleMart{% endblock %}
+
+{% block content %}
+<nav style="margin-bottom: 2rem; font-size: 0.9rem; color: var(--text-secondary);">
+    <a href="{{ url_for('main.home') }}">Home</a> &gt; 
+    <a href="{{ url_for('main.shop', category=product.category.slug) }}">{{ product.category.name }}</a> &gt; 
+    <span>{{ product.name }}</span>
+</nav>
+
+<div class="product-detail-grid">
+    <!-- Image Gallery Section -->
+    <div class="detail-img-container">
+        <div class="detail-main-img-wrapper">
+            <img src="{{ product.images[0].image_url if product.images else '/static/images/placeholder.jpg' }}" alt="{{ product.name }}" class="detail-main-img" id="detail-main-image">
+        </div>
+        
+        <div class="detail-thumbnails">
+            {% for img in product.images %}
+                <img src="{{ img.image_url }}" alt="Thumbnail" class="thumb-img {% if loop.first %}active{% endif %}">
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Info Detail Section -->
+    <div class="detail-info">
+        <span style="font-weight: 700; text-transform: uppercase; color: var(--primary-color); font-size: 0.85rem; letter-spacing: 1.5px; margin-bottom: 0.5rem;">
+            {{ product.brand }}
+        </span>
+        <h1 style="font-size: 2.25rem; font-weight: 800; line-height: 1.25; margin-bottom: 0.75rem; color: var(--text-primary);">
+            {{ product.name }}
+        </h1>
+        
+        <!-- Ratings -->
+        <div class="detail-rating">
+            <span style="color: var(--warning); display: flex; align-items: center; gap: 0.2rem;">
+                {% for i in range(1, 6) %}
+                    {% if product.rating >= i %}
+                        <i class="bx bxs-star"></i>
+                    {% else %}
+                        <i class="bx bx-star"></i>
+                    {% endif %}
+                {% endfor %}
+            </span>
+            <span style="font-size: 0.95rem; font-weight: 700; color: var(--text-primary);">{{ product.rating }} / 5.0</span>
+            <span style="color: var(--text-secondary); font-size: 0.9rem;">({{ product.rating_count }} customer reviews)</span>
+        </div>
+
+        <hr style="border: none; border-top: 1.5px solid var(--border-color); margin: 1.25rem 0;">
+
+        <!-- Pricing details -->
+        <div style="display: flex; align-items: baseline; gap: 1rem; margin-bottom: 1.5rem;">
+            <span style="font-size: 2.25rem; font-weight: 800; color: var(--primary-color);">${{ product.final_price }}</span>
+            {% if product.discount_percent > 0 %}
+                <span style="font-size: 1.35rem; text-decoration: line-through; color: var(--text-secondary);">${{ product.price }}</span>
+                <span style="background: var(--success); color: #fff; font-size: 0.85rem; font-weight: 800; padding: 0.25rem 0.75rem; border-radius: var(--radius-sm);">
+                    {{ product.discount_percent | int }}% OFF
+                </span>
+            {% endif %}
+        </div>
+
+        <!-- Description -->
+        <p style="color: var(--text-secondary); line-height: 1.7; margin-bottom: 1.5rem;">
+            {{ product.description }}
+        </p>
+
+        <!-- Availability -->
+        <div style="font-weight: 700; margin-bottom: 1.5rem; display: flex; align-items: center; gap: 0.5rem;">
+            <span>Availability:</span>
+            {% if product.stock > 0 %}
+                <span style="color: var(--success);">✔ In Stock ({{ product.stock }} units remaining)</span>
+            {% else %}
+                <span style="color: var(--danger);">✕ Out of Stock</span>
+            {% endif %}
+        </div>
+
+        <!-- Qty and actions -->
+        {% if product.stock > 0 %}
+        <div class="detail-qty-wrapper">
+            <span style="font-weight: 700;">Quantity:</span>
+            <div class="qty-control">
+                <button class="qty-btn" type="button" onclick="adjustQty(-1)">-</button>
+                <input type="text" id="product-qty" value="1" readonly class="qty-input">
+                <button class="qty-btn" type="button" onclick="adjustQty(1)">+</button>
+            </div>
+        </div>
+
+        <div class="detail-actions">
+            <button class="btn btn-primary" onclick="addCurrentToCart()">
+                <i class="bx bx-cart"></i> Add to Cart
+            </button>
+            
+            <button class="btn btn-outline" style="background: var(--text-primary); color: #fff; border: none;" onclick="buyNow()">
+                <i class="bx bx-shopping-bag"></i> Buy Now
+            </button>
+
+            <button class="wishlist-btn {% if is_in_wishlist %}active{% endif %}" onclick="toggleWishlist({{ product.id }})" data-id="{{ product.id }}" style="position: static; width: 50px; height: 50px; border: 1.5px solid var(--border-color); display: flex;">
+                <i class="bx bx-heart" style="font-size: 1.5rem;"></i>
+            </button>
+        </div>
+        {% else %}
+        <div style="display: flex; gap: 1rem;">
+            <button class="btn btn-outline" disabled style="background: var(--border-color); color: var(--text-secondary); cursor: not-allowed;">
+                ✕ Out of Stock
+            </button>
+            <button class="wishlist-btn {% if is_in_wishlist %}active{% endif %}" onclick="toggleWishlist({{ product.id }})" data-id="{{ product.id }}" style="position: static; width: 50px; height: 50px; border: 1.5px solid var(--border-color); display: flex;">
+                <i class="bx bx-heart" style="font-size: 1.5rem;"></i>
+            </button>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Tabs (Details vs Specifications vs Customer Reviews) -->
+<div class="detail-tabs">
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="specs">Specifications</button>
+        <button class="tab-btn" data-tab="reviews">Reviews ({{ product.reviews | length }})</button>
+    </div>
+    
+    <!-- Specs Tab -->
+    <div class="tab-content active" id="tab-specs">
+        <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+            <table class="table" style="margin: 0;">
+                <tbody>
+                    {% for key, val in specs.items() %}
+                    <tr>
+                        <td style="font-weight: 700; width: 30%; color: var(--text-secondary);">{{ key }}</td>
+                        <td>{{ val }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="2" style="text-align: center; color: var(--text-secondary);">No specific specifications listed.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Reviews Tab -->
+    <div class="tab-content" id="tab-reviews">
+        <div style="display: grid; grid-template-columns: 1fr 1.5fr; gap: 3rem; align-items: start;">
+            <!-- Review submission form -->
+            <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 2rem;">
+                <h3 style="font-weight: 800; margin-bottom: 1.5rem;">Write a Review</h3>
+                {% if session.get('user_id') %}
+                <form action="{{ url_for('main.product_detail', slug=product.slug) }}" method="POST">
+                    <div class="form-group">
+                        <label for="rating-select">Rating (Stars)</label>
+                        <select name="rating" id="rating-select" required class="form-control">
+                            <option value="">Select Stars</option>
+                            <option value="5">⭐⭐⭐⭐⭐ (5 Stars)</option>
+                            <option value="4">⭐⭐⭐⭐ (4 Stars)</option>
+                            <option value="3">⭐⭐⭐ (3 Stars)</option>
+                            <option value="2">⭐⭐ (2 Stars)</option>
+                            <option value="1">⭐ (1 Star)</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="review-comment">Review Comment</label>
+                        <textarea name="comment" id="review-comment" rows="5" required placeholder="What did you like or dislike about this product?" class="form-control"></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-primary" style="width: 100%;">
+                        Submit Review
+                    </button>
+                </form>
+                {% else %}
+                <div style="text-align: center; padding: 1.5rem; background: var(--background-color); border-radius: var(--radius-sm);">
+                    <p style="color: var(--text-secondary); margin-bottom: 1rem;">You must be logged in to submit a review.</p>
+                    <a href="{{ url_for('auth.login') }}" class="btn btn-outline" style="font-size: 0.85rem; padding: 0.5rem 1rem;">Login Now</a>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Existing reviews list -->
+            <div>
+                <h3 style="font-weight: 800; margin-bottom: 1.5rem;">Customer Opinions</h3>
+                <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+                    {% for rev in product.reviews | sort(attribute='created_at', reverse=true) %}
+                    <div style="background: var(--surface-color); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 1.5rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+                            <div style="display: flex; align-items: center; gap: 0.75rem;">
+                                <div style="width: 35px; height: 35px; border-radius: 50%; background: var(--primary-light); color: var(--primary-color); display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.95rem;">
+                                    {{ rev.user.username[0] | upper }}
+                                </div>
+                                <div>
+                                    <h4 style="font-weight: 700; font-size: 0.95rem;">{{ rev.user.username }}</h4>
+                                    <span style="font-size: 0.75rem; color: var(--text-secondary);">{{ rev.created_at.strftime('%d %B, %Y') }}</span>
+                                </div>
+                            </div>
+                            <div style="color: var(--warning); font-size: 0.8rem;">
+                                {% for i in range(rev.rating) %}<i class="bx bxs-star"></i>{% endfor %}
+                                {% for i in range(5 - rev.rating) %}<i class="bx bx-star"></i>{% endfor %}
+                            </div>
+                        </div>
+                        <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.5;">{{ rev.comment }}</p>
+                    </div>
+                    {% else %}
+                    <div class="empty-state" style="padding: 3rem 1.5rem;">
+                        <i class="bx bx-message-alt-edit" style="font-size: 3rem; color: var(--text-secondary); opacity: 0.5; margin-bottom: 1rem;"></i>
+                        <p style="color: var(--text-secondary);">No reviews yet. Be the first to express your opinion!</p>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Related Products -->
+{% if related_products %}
+<section style="margin: 5rem 0 2rem;">
+    <h2 class="section-title">Related Products</h2>
+    <div class="products-grid">
+        {% for prod in related_products %}
+        <div class="product-card">
+            <button class="wishlist-btn" onclick="toggleWishlist({{ prod.id }})" data-id="{{ prod.id }}">
+                <i class="bx bx-heart"></i>
+            </button>
+            <div class="product-img-wrapper">
+                <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+                <button class="quick-view-btn" onclick="window.location.href='{{ url_for('main.product_detail', slug=prod.slug) }}'">
+                    <i class="bx bx-show-alt"></i> Quick View
+                </button>
+            </div>
+            <div class="product-info">
+                <span class="product-brand">{{ prod.brand }}</span>
+                <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name">{{ prod.name }}</a>
+                <div class="product-rating">
+                    {% for i in range(1, 6) %}
+                        {% if prod.rating >= i %}
+                            <i class="bx bxs-star"></i>
+                        {% else %}
+                            <i class="bx bx-star"></i>
+                        {% endif %}
+                    {% endfor %}
+                    <span>({{ prod.rating_count }})</span>
+                </div>
+                <div class="product-price-wrapper">
+                    <span class="product-price">${{ prod.final_price }}</span>
+                    {% if prod.discount_percent > 0 %}
+                        <span class="product-old-price">${{ prod.price }}</span>
+                    {% endif %}
+                </div>
+                <button class="add-cart-btn" onclick="addToCart({{ prod.id }})">
+                    <i class="bx bx-cart-add"></i> Add to Cart
+                </button>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const maxStock = {{ product.stock }};
+    const qtyInput = document.getElementById('product-qty');
+    
+    function adjustQty(amount) {
+        let current = parseInt(qtyInput.value);
+        current += amount;
+        if (current < 1) current = 1;
+        if (current > maxStock) {
+            current = maxStock;
+            showToast('Cannot select more than available stock.', 'warning');
+        }
+        qtyInput.value = current;
+    }
+    
+    function addCurrentToCart() {
+        const qty = parseInt(qtyInput.value);
+        addToCart({{ product.id }}, qty);
+    }
+    
+    function buyNow() {
+        const qty = parseInt(qtyInput.value);
+        fetch('/cart/add', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({ product_id: {{ product.id }}, quantity: qty })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                window.location.href = "{{ url_for('cart_wishlist.cart_page') }}";
+            } else if (data.status === 'unauthorized') {
+                showToast('Please login to buy products', 'warning');
+                setTimeout(() => window.location.href = '/login', 1000);
+            } else {
+                showToast(data.message, 'error');
+            }
+        });
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends "base.html" %}
+
+{% block title %}My Wishlist - GiggleMart{% endblock %}
+
+{% block content %}
+<div class="category-header" style="margin-bottom: 2rem;">
+    <h1>My Wishlist</h1>
+    <p style="color: var(--text-secondary);">Your saved products. Move items to the cart or remove them whenever you like.</p>
+</div>
+
+{% if wishlist_items %}
+<div class="products-grid">
+    {% for item in wishlist_items %}
+    {% set prod = item.product %}
+    <div class="product-card" id="wishlist-item-{{ prod.id }}">
+        {% if prod.discount_percent > 0 %}
+            <span class="product-badge">{{ prod.discount_percent | int }}% OFF</span>
+        {% endif %}
+        
+        <button class="wishlist-btn active" onclick="removeFromWishlist({{ prod.id }})" data-id="{{ prod.id }}">
+            <i class="bx bxs-heart"></i>
+        </button>
+
+        <div class="product-img-wrapper">
+            <img src="{{ prod.images[0].image_url if prod.images else '/static/images/placeholder.jpg' }}" alt="{{ prod.name }}" class="product-img">
+            <button class="quick-view-btn" onclick="window.location.href='{{ url_for('main.product_detail', slug=prod.slug) }}'">
+                <i class="bx bx-show-alt"></i> Quick View
+            </button>
+        </div>
+
+        <div class="product-info">
+            <span class="product-brand">{{ prod.brand }}</span>
+            <a href="{{ url_for('main.product_detail', slug=prod.slug) }}" class="product-name">{{ prod.name }}</a>
+            
+            <div class="product-rating">
+                {% for i in range(1, 6) %}
+                    {% if prod.rating >= i %}
+                        <i class="bx bxs-star"></i>
+                    {% else %}
+                        <i class="bx bx-star"></i>
+                    {% endif %}
+                {% endfor %}
+                <span>({{ prod.rating_count }})</span>
+            </div>
+
+            <div class="product-price-wrapper">
+                <span class="product-price">${{ prod.final_price }}</span>
+                {% if prod.discount_percent > 0 %}
+                    <span class="product-old-price">${{ prod.price }}</span>
+                {% endif %}
+            </div>
+            
+            <div style="display: flex; gap: 0.5rem; margin-top: auto;">
+                <button class="add-cart-btn" onclick="moveWishlistToCart({{ prod.id }})" style="flex: 1;">
+                    <i class="bx bx-cart"></i> Move to Cart
+                </button>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="empty-state">
+    <div class="empty-illustration">
+        <i class="bx bx-heart" style="font-size: 8rem; color: var(--text-secondary); opacity: 0.25;"></i>
+    </div>
+    <h2 style="font-size: 2rem; font-weight: 800; margin-bottom: 0.5rem;">Your Wishlist is Empty</h2>
+    <p style="color: var(--text-secondary); margin-bottom: 2rem; max-width: 480px; margin-left: auto; margin-right: auto;">
+        Save items that you like to keep track of them, monitor pricing drops, and purchase them later.
+    </p>
+    <a href="{{ url_for('main.shop') }}" class="btn btn-primary">
+        <i class="bx bx-shopping-bag"></i> Browse Products
+    </a>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function removeFromWishlist(productId) {
+    if(!confirm("Remove this item from your wishlist?")) return;
+    
+    fetch(`/wishlist/toggle/${productId}`, {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showToast(data.message, 'success');
+            
+            // Remove element from DOM
+            const card = document.getElementById(`wishlist-item-${productId}`);
+            if (card) card.remove();
+            
+            // Update Navbar Wishlist count badge
+            const wishlistBadge = document.getElementById('wishlist-badge');
+            if (wishlistBadge) {
+                if (data.count > 0) {
+                    wishlistBadge.textContent = data.count;
+                    wishlistBadge.style.display = 'flex';
+                } else {
+                    wishlistBadge.style.display = 'none';
+                    location.reload(); // Reload to show empty state
+                }
+            }
+        }
+    });
+}
+
+function moveWishlistToCart(productId) {
+    // Add to cart
+    fetch('/cart/add', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({ product_id: productId, quantity: 1 })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.status === 'success') {
+            showToast('Moved item to shopping cart successfully!', 'success');
+            
+            // Update Navbar Cart count badge
+            const cartBadge = document.getElementById('cart-badge');
+            if (cartBadge) {
+                if (data.count > 0) {
+                    cartBadge.textContent = data.count;
+                    cartBadge.style.display = 'flex';
+                }
+            }
+            
+            // Delete from wishlist
+            fetch(`/wishlist/toggle/${productId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                }
+            })
+            .then(res => res.json())
+            .then(wData => {
+                const card = document.getElementById(`wishlist-item-${productId}`);
+                if (card) card.remove();
+                
+                const wishlistBadge = document.getElementById('wishlist-badge');
+                if (wishlistBadge) {
+                    if (wData.count > 0) {
+                        wishlistBadge.textContent = wData.count;
+                        wishlistBadge.style.display = 'flex';
+                    } else {
+                        wishlistBadge.style.display = 'none';
+                        location.reload();
+                    }
+                }
+            });
+        } else {
+            showToast(data.message, 'error');
+        }
+    });
+}
+</script>
+{% endblock %}
